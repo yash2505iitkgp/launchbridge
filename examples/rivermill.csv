@@ -1,0 +1,7 @@
+contact,iso,invoice_no,gross
+ravi@example.test,INR,N-100,800.05
+zoe@example.test,GBp,R-201,12
+noah@example.test,EUR,R-202,2.20
+mina@example.test,EUR,R-203,5.50
+jade@example.test,EUR,R-203,7.00
+mira@example.test,USD,,23

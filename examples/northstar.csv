@@ -1,0 +1,7 @@
+Purchase,Customer,Total,Currency
+N-100,ava@example.test,19.95,usd
+N-101,liam@example.test,900,INR
+N-102,maya@example.test,4.1,EUR
+N-103,not-an-email,14.10,USD
+N-104,alex@example.test,5.001,GBP
+N-105,tara@example.test,10,ZZZ

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LaunchBridge · CSV Onboarding</title>
+  <style>:root{color-scheme:dark;--bg:#101510;--panel:#192019;--line:#384537;--muted:#bdc9b7;--green:#cbf57a;--ink:#edf5e7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-bottom:1px solid var(--line);padding:1.05rem max(5vw,1rem)}
+.brand{font-size:1.27rem;font-weight:800;letter-spacing:-.04em}.brand span,.eyebrow,h2 span{color:var(--green)}
+.tag,.eyebrow,h2 span,label,caption{font-family:ui-monospace,monospace}.tag{color:var(--muted);font-size:.73rem;letter-spacing:.08em}
+main{max-width:1100px;margin:auto;padding:2.6rem 1rem 3rem}
+.hero{min-height:250px;background:radial-gradient(ellipse at 84% 55%,#284127 0,transparent 42%);padding:0 0 1.7rem}.eyebrow{font-size:.85rem;letter-spacing:.14em}
+h1{font-size:clamp(2.15rem,5.8vw,4.25rem);line-height:1.02;letter-spacing:-.065em;margin:.5rem 0 1rem}.hero>p:last-child{max-width:46ch;color:var(--muted)}
+.workbench{display:grid;grid-template-columns:1.4fr 1fr;gap:1rem}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:1.1rem}
+h2{font-size:1.25rem;margin:.15rem 0 .8rem}h2 span{font-size:.79rem;margin-right:.35rem;vertical-align:middle}
+label{display:block;font-size:.77rem;margin:.72rem 0 .24rem;color:var(--muted)}
+input,select,textarea{width:100%;max-width:100%;min-height:42px;border:1px solid var(--line);border-radius:7px;padding:.5rem .65rem;background:#101610;color:var(--ink);font:inherit}
+textarea{resize:vertical;font: .83rem/1.5 ui-monospace,monospace}
+button{border:1px solid var(--line);background:#222e21;color:var(--ink);border-radius:7px;padding:.53rem .8rem;min-height:42px;font:600 .85rem system-ui,sans-serif;cursor:pointer}
+button:hover{filter:brightness(1.16)}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.primary{background:var(--green);color:#17240d;margin-top:1rem}.muted{margin-top:.55rem}
+.section-text,#status{color:var(--muted);font-size:.89rem}.results{margin-top:1rem}.error{border:1px solid #eab0a3;color:#ffd3c5;padding:.7rem 1rem;border-radius:8px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem}.metrics>div{border:1px solid var(--line);border-radius:8px;padding:.7rem}.metrics b,.metrics span{display:block}.metrics b{font-size:1.7rem;color:var(--green)}.metrics span{color:var(--muted);font-size:.79rem}
+.downloads{display:flex;gap:.5rem;flex-wrap:wrap;margin:.9rem 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;overflow-wrap:anywhere}caption{text-align:left;color:var(--muted);padding:.35rem 0}th,td{padding:.42rem;border-top:1px solid var(--line);font-size:.84rem}
+@media(max-width:680px){.workbench{grid-template-columns:1fr}.hero{min-height:0}.tag{font-size:.63rem}main{padding-top:1.5rem}}
+</style>
+  
+  
+  
+<style id="portfolio-motion">
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes workbench-enter { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
+  header, .hero, main > section {animation:workbench-enter .24s ease-out both}
+  button, select, a {transition:background-color .15s ease, box-shadow .15s ease, filter .15s ease}
+  button:hover {filter:brightness(1.08)}
+}
+</style></head>
+<body>
+  <header>
+    <span class="brand">Launch<span>Bridge</span></span>
+    <span class="tag">LOCAL PREVIEW · NO UPLOAD</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">FIELD TOOL / 01</p>
+      <h1>Know which rows<br>are ready to import.</h1>
+      <p>Map a customer's CSV to one order schema. Catch bad rows, fix them, and rerun before handing off a clean import.</p>
+    </section>
+    <div class="workbench">
+      <section class="card" aria-labelledby="sources">
+        <h2 id="sources"><span>01</span> Source</h2>
+        <label for="example">Synthetic tenant example</label>
+        <select id="example"><option value="northstar">Northstar / retail</option><option value="rivermill">Rivermill / invoices</option></select>
+        <label for="tenant">Tenant key</label>
+        <input id="tenant" autocomplete="off" maxlength="40" spellcheck="false">
+        <label for="source">CSV content</label>
+        <textarea id="source" rows="10" spellcheck="false"></textarea>
+        <button class="muted" id="headers" type="button">Refresh source columns</button>
+      </section>
+      <section class="card" aria-labelledby="mapping">
+        <h2 id="mapping"><span>02</span> Map &amp; validate</h2>
+        <p class="section-text">Match each target field to one source column.</p>
+        <div id="map"></div>
+        <button class="primary" id="run" type="button">Validate import</button>
+        <p class="section-text">An unchanged rerun reuses its preview in this tab. It never imports rows into a database.</p>
+      </section>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section class="card results" aria-labelledby="review">
+      <h2 id="review"><span>03</span> Review &amp; export</h2>
+      <p id="status" role="status" aria-live="polite">Run a validation to see results.</p>
+      <div id="result" hidden>
+        <div class="metrics"><div><b id="total">0</b><span>Records checked</span></div><div><b id="accepted">0</b><span>Ready to import</span></div><div><b id="rejected">0</b><span>Need review</span></div></div>
+        <div class="downloads"><button id="good" type="button">Download clean CSV</button><button id="bad" type="button">Download rejects CSV</button></div>
+        <div class="scroll"><table><caption>Rows to fix · first 100 shown</caption><thead><tr><th>Record</th><th>Order ID</th><th>Validation reasons</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+<script>/* LaunchBridge: deterministic tenant CSV validation, no runtime dependencies. */
+(function (root, factory) {
+  const engine = factory();
+  if (typeof module === "object" && module.exports) module.exports = engine;
+  else root.LaunchBridge = engine;
+})(globalThis, function () {
+  "use strict";
+  const fields = ["order_id", "email", "amount", "currency"];
+  const currencies = new Set(["USD", "INR", "EUR", "GBP"]);
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const maxChars = 500000;
+  const maxRows = 5000;
+
+  function parseCSV(raw) {
+    if (typeof raw !== "string" || !raw.trim()) throw Error("Enter a CSV with headers.");
+    if (raw.length > maxChars) throw Error("CSV exceeds 500,000 characters.");
+    const input = raw.replace(/^\uFEFF/, "");
+    const rows = [];
+    let row = [], value = "", state = "plain";
+    function cell() { row.push(value); value = ""; state = "plain"; }
+    function record() {
+      cell();
+      if (row.some(x => x !== "")) rows.push(row);
+      row = [];
+      if (rows.length > maxRows + 1) throw Error("CSV exceeds 5,000 records.");
+    }
+    for (let i = 0; i < input.length; i++) {
+      const c = input[i];
+      if (state === "quoted") {
+        if (c !== '"') value += c;
+        else if (input[i + 1] === '"') { value += '"'; i++; }
+        else state = "closed";
+      } else if (c === ",") {
+        cell();
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && input[i + 1] === "\n") i++;
+        record();
+      } else if (state === "closed") {
+        throw Error("Unexpected character after a closing quote.");
+      } else if (c === '"') {
+        if (value) throw Error("Unexpected quote in an unquoted field.");
+        state = "quoted";
+      } else {
+        value += c;
+      }
+    }
+    if (state === "quoted") throw Error("CSV has an unclosed quoted field.");
+    if (row.length || value || state === "closed") record();
+    if (!rows.length) throw Error("No CSV header found.");
+    const headers = rows.shift().map(s => s.trim());
+    if (headers.some(h => !h)) throw Error("Header names must not be blank.");
+    if (new Set(headers).size !== headers.length) throw Error("Header names must be unique.");
+    return {headers, rows};
+  }
+
+  function normalizedAmount(value) {
+    const match = /^(\d{1,12})(?:\.(\d{1,2}))?$/.exec(value);
+    if (!match) return null;
+    return BigInt(match[1]).toString() + "." + (match[2] || "").padEnd(2, "0");
+  }
+
+  function validate(tenant, raw, mapping) {
+    if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(tenant)) {
+      throw Error("Tenant must be 1–40 lowercase letters, digits or hyphens.");
+    }
+    const {headers, rows} = parseCSV(raw);
+    const columns = fields.map(f => mapping && mapping[f]);
+    if (columns.some(c => typeof c !== "string" || !headers.includes(c))) {
+      throw Error("Map all four target fields to existing columns.");
+    }
+    if (new Set(columns).size !== fields.length) throw Error("Map each target to a different source column.");
+    if (!rows.length) throw Error("No records found after the header.");
+    const indexes = columns.map(c => headers.indexOf(c));
+    const records = rows.map((cells, i) => {
+      const [id, address, amountText, currencyText] = indexes.map(j => (cells[j] || "").trim());
+      const amount = normalizedAmount(amountText);
+      const currency = currencyText.toUpperCase();
+      const reasons = [];
+      if (cells.length !== headers.length) reasons.push("ROW_WIDTH");
+      if (!id) reasons.push("MISSING_ORDER_ID");
+      if (!email.test(address)) reasons.push("INVALID_EMAIL");
+      if (amount === null) reasons.push("INVALID_AMOUNT");
+      if (!currencies.has(currency)) reasons.push("UNSUPPORTED_CURRENCY");
+      return {record: i + 1, id, normalized: {order_id: id, email: address, amount, currency}, reasons};
+    });
+    const idCounts = new Map();
+    for (const item of records) {
+      if (item.id) idCounts.set(item.id, (idCounts.get(item.id) || 0) + 1);
+    }
+    const accepted = [], rejected = [];
+    for (const item of records) {
+      if (idCounts.get(item.id) > 1) item.reasons.push("DUPLICATE_ORDER_ID");
+      if (item.reasons.length) {
+        rejected.push({record: item.record, order_id: item.id, reasons: item.reasons});
+      } else accepted.push(item.normalized);
+    }
+    return {tenant, total: rows.length, accepted, rejected};
+  }
+
+  // Replays depend on exact CSV text, canonicalized mapping order and tenant.
+  // A session is an import-preview registry, never a database or auth boundary.
+  function session() {
+    const tenants = new Map();
+    return {
+      run(tenant, raw, mapping) {
+        const result = validate(tenant, raw, mapping);
+        const key = JSON.stringify([raw, ...fields.map(f => mapping[f])]);
+        if (!tenants.has(tenant)) tenants.set(tenant, new Map());
+        const imports = tenants.get(tenant);
+        if (imports.has(key)) {
+          const {run, result: prior} = imports.get(key);
+          return {run, reused: true, ...JSON.parse(prior)};
+        }
+        const run = imports.size + 1;
+        imports.set(key, {run, result: JSON.stringify(result)});
+        return {run, reused: false, ...result};
+      },
+      count(tenant) { return tenants.get(tenant)?.size || 0; },
+    };
+  }
+
+  function csvCell(value) {
+    let text = String(value ?? "");
+    // Neutralize spreadsheet formula prefixes, including leading whitespace.
+    if (/^\s*[=+@-]|^[\t\r\n]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  function exportAccepted(result) {
+    return [fields, ...result.accepted.map(r => fields.map(f => r[f]))]
+      .map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  }
+  function exportRejected(result) {
+    return [["record", "order_id", "reasons"],
+      ...result.rejected.map(r => [r.record, r.order_id, r.reasons.join(";")])]
+      .map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  }
+
+  return {fields, parseCSV, validate, session, exportAccepted, exportRejected};
+});
+</script>
+<script>window.LAUNCH_EXAMPLES = {
+  "northstar": {
+    "csv": "Purchase,Customer,Total,Currency\nN-100,ava@example.test,19.95,usd\nN-101,liam@example.test,900,INR\nN-102,maya@example.test,4.1,EUR\nN-103,not-an-email,14.10,USD\nN-104,alex@example.test,5.001,GBP\nN-105,tara@example.test,10,ZZZ\n",
+    "mapping": {
+      "order_id": "Purchase",
+      "email": "Customer",
+      "amount": "Total",
+      "currency": "Currency"
+    }
+  },
+  "rivermill": {
+    "csv": "contact,iso,invoice_no,gross\nravi@example.test,INR,N-100,800.05\nzoe@example.test,GBp,R-201,12\nnoah@example.test,EUR,R-202,2.20\nmina@example.test,EUR,R-203,5.50\njade@example.test,EUR,R-203,7.00\nmira@example.test,USD,,23\n",
+    "mapping": {
+      "order_id": "invoice_no",
+      "email": "contact",
+      "amount": "gross",
+      "currency": "iso"
+    }
+  }
+};
+</script>
+<script>"use strict";
+const engine = window.LaunchBridge;
+const imported = engine.session();
+const $ = id => document.getElementById(id);
+const text = (name, value) => { $(name).textContent = value; };
+let current;
+
+function clear() {
+  current = null;
+  $("error").hidden = true;
+  $("result").hidden = true;
+  text("status", "Run a validation to see results.");
+}
+function showError(err) {
+  clear();
+  $("error").hidden = false;
+  text("error", err.message);
+}
+function values() {
+  return Object.fromEntries(engine.fields.map(key => [key, $("field-" + key)?.value || ""]));
+}
+function controls(selected) {
+  const {headers} = engine.parseCSV($("source").value);
+  $("map").replaceChildren(...engine.fields.map(key => {
+    const label = document.createElement("label");
+    const select = document.createElement("select");
+    const empty = new Option("Choose a source column", "");
+    select.append(empty, ...headers.map(h => new Option(h,h)));
+    select.id = "field-" + key;
+    label.htmlFor = select.id;
+    label.textContent = key;
+    select.value = headers.includes(selected[key]) ? selected[key] : "";
+    select.addEventListener("change", clear);
+    const container = document.createElement("div");
+    container.append(label, select);
+    return container;
+  }));
+}
+function example() {
+  const key = $("example").value;
+  const preset = window.LAUNCH_EXAMPLES[key];
+  $("tenant").value = key;
+  $("source").value = preset.csv;
+  clear();
+  controls(preset.mapping);
+}
+function render(result) {
+  current = result;
+  text("status", result.tenant + " · Preview #" + result.run +
+    (result.reused ? " · Reused unchanged result" : " · New result"));
+  text("total", result.total);
+  text("accepted", result.accepted.length);
+  text("rejected", result.rejected.length);
+  const table = result.rejected.slice(0, 100).map(row => {
+    const tr = document.createElement("tr");
+    for (const item of [row.record, row.order_id || "—", row.reasons.join(", ")]) {
+      const td = document.createElement("td");
+      td.textContent = item;
+      tr.append(td);
+    }
+    return tr;
+  });
+  if (!table.length) {
+    const tr = document.createElement("tr"), td = document.createElement("td");
+    td.colSpan = 3; td.textContent = "No rejected rows."; tr.append(td); table.push(tr);
+  }
+  $("rows").replaceChildren(...table);
+  $("result").hidden = false;
+}
+function download(kind) {
+  if (!current) return;
+  const data = kind === "clean" ? engine.exportAccepted(current) : engine.exportRejected(current);
+  const link = document.createElement("a");
+  link.download = current.tenant + "-preview-" + current.run + "-" + kind + ".csv";
+  link.href = URL.createObjectURL(new Blob([data], {type: "text/csv;charset=utf-8"}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+}
+$("headers").addEventListener("click", () => {
+  try { clear(); controls(values()); } catch (err) { showError(err); }
+});
+$("run").addEventListener("click", () => {
+  try { clear(); render(imported.run($("tenant").value, $("source").value, values())); }
+  catch (err) { showError(err); }
+});
+$("source").addEventListener("input", clear);
+$("tenant").addEventListener("input", clear);
+$("example").addEventListener("change", example);
+$("good").addEventListener("click", () => download("clean"));
+$("bad").addEventListener("click", () => download("rejected"));
+example();
+</script>
+</body>
+</html>

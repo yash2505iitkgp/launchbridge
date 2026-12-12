@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LaunchBridge · CSV Onboarding</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engine.js"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <header>
+    <span class="brand">Launch<span>Bridge</span></span>
+    <span class="tag">LOCAL PREVIEW · NO UPLOAD</span>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">FIELD TOOL / 01</p>
+      <h1>Know which rows<br>are ready to import.</h1>
+      <p>Map a customer's CSV to one order schema. Catch bad rows, fix them, and rerun before handing off a clean import.</p>
+    </section>
+    <div class="workbench">
+      <section class="card" aria-labelledby="sources">
+        <h2 id="sources"><span>01</span> Source</h2>
+        <label for="example">Synthetic tenant example</label>
+        <select id="example"><option value="northstar">Northstar / retail</option><option value="rivermill">Rivermill / invoices</option></select>
+        <label for="tenant">Tenant key</label>
+        <input id="tenant" autocomplete="off" maxlength="40" spellcheck="false">
+        <label for="source">CSV content</label>
+        <textarea id="source" rows="10" spellcheck="false"></textarea>
+        <button class="muted" id="headers" type="button">Refresh source columns</button>
+      </section>
+      <section class="card" aria-labelledby="mapping">
+        <h2 id="mapping"><span>02</span> Map &amp; validate</h2>
+        <p class="section-text">Match each target field to one source column.</p>
+        <div id="map"></div>
+        <button class="primary" id="run" type="button">Validate import</button>
+        <p class="section-text">An unchanged rerun reuses its preview in this tab. It never imports rows into a database.</p>
+      </section>
+    </div>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section class="card results" aria-labelledby="review">
+      <h2 id="review"><span>03</span> Review &amp; export</h2>
+      <p id="status" role="status" aria-live="polite">Run a validation to see results.</p>
+      <div id="result" hidden>
+        <div class="metrics"><div><b id="total">0</b><span>Records checked</span></div><div><b id="accepted">0</b><span>Ready to import</span></div><div><b id="rejected">0</b><span>Need review</span></div></div>
+        <div class="downloads"><button id="good" type="button">Download clean CSV</button><button id="bad" type="button">Download rejects CSV</button></div>
+        <div class="scroll"><table><caption>Rows to fix · first 100 shown</caption><thead><tr><th>Record</th><th>Order ID</th><th>Validation reasons</th></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
